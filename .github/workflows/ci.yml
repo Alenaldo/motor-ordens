@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - nome: GCC Release
+            cxx: g++
+            tipo: Release
+            sanitizers: OFF
+          - nome: Clang Release
+            cxx: clang++
+            tipo: Release
+            sanitizers: OFF
+          - nome: GCC + ASan/UBSan
+            cxx: g++
+            tipo: Debug
+            sanitizers: ON
+    name: ${{ matrix.nome }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configurar
+        run: cmake -S . -B build -DCMAKE_CXX_COMPILER=${{ matrix.cxx }} -DCMAKE_BUILD_TYPE=${{ matrix.tipo }} -DMOTOR_SANITIZERS=${{ matrix.sanitizers }}
+      - name: Compilar
+        run: cmake --build build -j
+      - name: Testes unitários
+        run: ctest --test-dir build --output-on-failure
+      - name: Benchmark
+        if: matrix.tipo == 'Release'
+        run: ./build/bench_livro_ofertas

@@ -112,6 +112,38 @@ TESTE("recusa ordem inválida") {
     VERIFICA_LANCA(livro.enviar(venda(1, 2000, 10)), OrdemInvalida);
 }
 
+TESTE("ordem a mercado varre os melhores preços") {
+    LivroOfertas livro;
+    livro.enviar(venda(1, 1000, 5));
+    livro.enviar(venda(2, 1020, 5));
+    livro.enviar(venda(3, 1050, 5));
+
+    auto negocios = livro.enviar({4, Lado::Compra, 0, 8, motor::Tipo::Mercado});
+
+    VERIFICA_IGUAL(negocios.size(), 2u);
+    VERIFICA_IGUAL(negocios[0], (Negocio{4, 1, 1000, 5}));
+    VERIFICA_IGUAL(negocios[1], (Negocio{4, 2, 1020, 3}));
+    VERIFICA_IGUAL(livro.quantidadeNoPreco(Lado::Venda, 1020), 2);
+}
+
+TESTE("sobra de ordem a mercado é cancelada, não entra no livro") {
+    LivroOfertas livro;
+    livro.enviar(compra(1, 990, 4));
+
+    auto negocios = livro.enviar({2, Lado::Venda, 0, 10, motor::Tipo::Mercado});
+
+    VERIFICA_IGUAL(negocios.size(), 1u);
+    VERIFICA_IGUAL(negocios[0].quantidade, 4);
+    VERIFICA_IGUAL(livro.ordensAbertas(), 0u);
+    VERIFICA(!livro.melhorVenda().has_value());
+}
+
+TESTE("ordem a mercado com livro vazio não gera negócio") {
+    LivroOfertas livro;
+    VERIFICA(livro.enviar({1, Lado::Compra, 0, 10, motor::Tipo::Mercado}).empty());
+    VERIFICA_IGUAL(livro.ordensAbertas(), 0u);
+}
+
 TESTE("quantidade é conservada em 100 mil ordens aleatórias") {
     LivroOfertas livro;
     std::mt19937_64 rng(42);

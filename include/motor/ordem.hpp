@@ -11,11 +11,16 @@ using IdOrdem = std::uint64_t;
 
 enum class Lado { Compra, Venda };
 
+// Limitada: só negocia no preço informado ou melhor; a sobra fica no livro.
+// Mercado: negocia pelo melhor preço disponível; o que não for executado é cancelado.
+enum class Tipo { Limitada, Mercado };
+
 struct Ordem {
     IdOrdem id{};
     Lado lado{};
     Preco preco{};
     Quantidade quantidade{};
+    Tipo tipo{Tipo::Limitada};
 };
 
 // Um negócio fechado entre uma ordem de compra e uma de venda.

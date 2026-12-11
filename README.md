@@ -15,6 +15,7 @@ Processa cerca de **4,6 milhões de ordens por segundo** em um notebook (1 milh�
 3. O negócio sai pelo **preço da ordem que já estava no livro**.
 4. O que sobra de uma ordem nova fica no livro esperando contraparte.
 5. Ordens abertas podem ser **canceladas** pelo id.
+6. **Ordem a mercado** negocia pelos melhores preços disponíveis até completar a quantidade. O que sobrar é cancelado, porque ela não tem preço para ficar no livro.
 
 ```cpp
 motor::LivroOfertas livro;

@@ -23,13 +23,13 @@ public:
 // - Uma compra casa com a venda de menor preço; uma venda, com a compra de maior preço.
 // - No mesmo preço, a ordem mais antiga é atendida primeiro (fila FIFO).
 // - O negócio sai pelo preço da ordem que já estava no livro.
-// - O que sobra de uma ordem nova entra no livro.
+// - O que sobra de uma ordem limitada entra no livro; a sobra de uma ordem a mercado é cancelada.
 //
 // Cada nível de preço é uma std::list, então cancelar uma ordem é O(1) depois de achá-la
 // no índice por id, sem mover as outras ordens da fila.
 class LivroOfertas {
 public:
-    // Envia uma ordem limitada e devolve os negócios fechados, na ordem em que aconteceram.
+    // Envia uma ordem (limitada ou a mercado) e devolve os negócios fechados, na ordem em que aconteceram.
     std::vector<Negocio> enviar(const Ordem& ordem);
 
     // Cancela uma ordem que ainda está no livro. Devolve false se ela não existe mais.

@@ -8,6 +8,7 @@ namespace motor {
 namespace {
 
 bool cruza(const Ordem& entrada, Preco precoNoLivro) {
+    if (entrada.tipo == Tipo::Mercado) return true;
     return entrada.lado == Lado::Compra ? entrada.preco >= precoNoLivro
                                         : entrada.preco <= precoNoLivro;
 }
@@ -18,7 +19,7 @@ std::vector<Negocio> LivroOfertas::enviar(const Ordem& ordem) {
     if (ordem.quantidade <= 0) {
         throw OrdemInvalida("quantidade deve ser positiva");
     }
-    if (ordem.preco <= 0) {
+    if (ordem.tipo == Tipo::Limitada && ordem.preco <= 0) {
         throw OrdemInvalida("preço deve ser positivo");
     }
     if (indice_.contains(ordem.id)) {
@@ -30,10 +31,17 @@ std::vector<Negocio> LivroOfertas::enviar(const Ordem& ordem) {
 
     if (restante.lado == Lado::Compra) {
         casar(restante, vendas_, negocios);
-        if (restante.quantidade > 0) guardar(restante, compras_);
     } else {
         casar(restante, compras_, negocios);
-        if (restante.quantidade > 0) guardar(restante, vendas_);
+    }
+
+    // Ordem a mercado nunca descansa no livro: não tem preço para ocupar um nível.
+    if (restante.quantidade > 0 && restante.tipo == Tipo::Limitada) {
+        if (restante.lado == Lado::Compra) {
+            guardar(restante, compras_);
+        } else {
+            guardar(restante, vendas_);
+        }
     }
     return negocios;
 }
